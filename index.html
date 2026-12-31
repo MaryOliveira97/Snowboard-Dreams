@@ -1,0 +1,155 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Snowboard Dreams</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:#0b2a4a;font-family:system-ui,sans-serif;color:#fff;text-align:center}
+h1{margin:6px 0;position:relative;z-index:2;text-shadow:0 2px 8px #000}
+#cena{position:fixed;inset:0}#cena canvas{display:block;width:100%!important;height:100%!important}
+#placar{position:relative;z-index:2;font-size:19px;font-weight:700;text-shadow:0 1px 4px #000}
+.personagens{position:relative;z-index:2}
+.personagens img{width:64px;height:80px;object-fit:cover;object-position:top;border-radius:14px;vertical-align:middle}
+.personagens button{background:rgba(255,255,255,.16);color:#fff;border:3px solid transparent;border-radius:999px;padding:8px 14px;margin:4px;font-size:16px;font-weight:700}
+.personagens button.escolhido{border-color:#7ee0ff}
+#comecar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2;border:0;border-radius:999px;padding:14px 34px;font-size:18px;background:#ff5c8a;color:#fff;font-weight:700}
+p{position:fixed;left:0;right:0;bottom:74px;margin:0;z-index:2;text-shadow:0 1px 4px #000}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head><body>
+<h1>🏂 Snowboard Dreams</h1>
+<div class="personagens">
+<button type="button" data-img="personagem.png" class="escolhido"><img src="luna-frente.png" alt=""> Luna</button>
+<button type="button" data-img="personagem-menino.png"><img src="theo-frente.png" alt=""> Theo</button>
+</div>
+<div id="placar">Fase 1: colete 40 flocos ❄️ · 0</div>
+<div id="cena"></div>
+<p><small>Deslize o dedo pros lados pra trocar de pista.</small></p>
+<button type="button" id="comecar">▶️ Começar</button>
+<script>
+const cenaEl=document.querySelector('#cena');
+const cena=new THREE.Scene();
+cena.background=new THREE.Color(0x123a66);
+cena.fog=new THREE.Fog(0x9fd4f2,18,55);
+const camera=new THREE.PerspectiveCamera(62,cenaEl.clientWidth/cenaEl.clientHeight,.1,120);
+camera.position.set(0,5.2,9.5);camera.lookAt(0,1.2,-10);
+const rend=new THREE.WebGLRenderer({antialias:true});
+rend.setPixelRatio(Math.min(devicePixelRatio,2));
+rend.setSize(cenaEl.clientWidth,cenaEl.clientHeight);
+cenaEl.append(rend.domElement);
+cena.add(new THREE.AmbientLight(0xffffff,.95));
+const luz=new THREE.DirectionalLight(0xbfe8ff,.8);luz.position.set(0,10,-8);cena.add(luz);
+const lua=new THREE.Mesh(new THREE.CircleGeometry(2.4,40),new THREE.MeshBasicMaterial({color:0xf4fbff}));
+lua.position.set(6,9,-45);cena.add(lua);
+for(let i=0;i<3;i++){const a=new THREE.Mesh(new THREE.PlaneGeometry(60,3.2),
+ new THREE.MeshBasicMaterial({color:i?0x2ee6a8:0x7b5cff,transparent:true,opacity:.28,side:THREE.DoubleSide}));
+ a.position.set(0,12+i*2.2,-48);a.rotation.z=.18-i*.1;cena.add(a);}
+const pista=new THREE.Mesh(new THREE.PlaneGeometry(8,95),new THREE.MeshStandardMaterial({color:0xf4faff}));
+pista.rotation.x=-Math.PI/2;pista.position.z=-36;cena.add(pista);
+for(const sx of[-9,9]){const lado=new THREE.Mesh(new THREE.PlaneGeometry(10,95),
+ new THREE.MeshStandardMaterial({color:0xdcefff}));
+ lado.rotation.x=-Math.PI/2;lado.position.set(sx,-.02,-36);cena.add(lado);}
+const faixas=[];
+for(let i=0;i<16;i++)for(const fx of[-1.35,1.35]){
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(.16,2.2),new THREE.MeshBasicMaterial({color:0x9fd4f2}));
+ f.rotation.x=-Math.PI/2;f.position.set(fx,.01,-i*6);cena.add(f);faixas.push(f);}
+for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(7+Math.random()*5,10+Math.random()*6,5),
+ new THREE.MeshStandardMaterial({color:0x5b7fae,flatShading:true}));
+ m.position.set((i%2?1:-1)*(13+Math.random()*8),3.4,-18-i*9);cena.add(m);
+ const topo=new THREE.Mesh(new THREE.ConeGeometry(2.6,3.4,5),new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true}));
+ topo.position.set(m.position.x,m.position.y+4.6,m.position.z);cena.add(topo);}
+const pinheiros=[];
+function pinheiro(x,z,s){const g=new THREE.Group();
+ const tronco=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.8,6),new THREE.MeshStandardMaterial({color:0x5b3a29}));
+ tronco.position.y=.4;g.add(tronco);
+ for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-i*.28,1.7,8),
+  new THREE.MeshStandardMaterial({color:0x145c37,flatShading:true}));
+  c.position.y=1.25+i*.85;g.add(c);
+  const neve=new THREE.Mesh(new THREE.ConeGeometry(.8-i*.2,1.1,8),
+   new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:.85}));
+  neve.position.y=1.55+i*.85;g.add(neve);}
+ g.position.set(x,0,z);g.scale.setScalar(s);cena.add(g);return g;}
+for(let i=0;i<22;i++){pinheiros.push(pinheiro(-5.6-Math.random()*2,-i*5,1+Math.random()*.7));
+ pinheiros.push(pinheiro(5.6+Math.random()*2,-i*5-2.5,1+Math.random()*.7));}
+const texLoader=new THREE.TextureLoader();
+let personagem=null;
+function trocarPersonagem(src){
+ if(personagem)cena.remove(personagem);
+ const tex=texLoader.load(src);
+ personagem=new THREE.Mesh(new THREE.PlaneGeometry(2.1,3.1),
+  new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+ personagem.position.set(0,1.55,2.5);cena.add(personagem);}
+trocarPersonagem('personagem.png');
+document.querySelectorAll('.personagens button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.personagens button').forEach(o=>o.classList.remove('escolhido'));
+ b.classList.add('escolhido');trocarPersonagem(b.dataset.img);});
+const itens=[];
+function boneco(){const g=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff});
+ const b1=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),mat);b1.position.y=.6;g.add(b1);
+ const b2=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),mat);b2.position.y=1.45;g.add(b2);
+ const nariz=new THREE.Mesh(new THREE.ConeGeometry(.09,.42,8),new THREE.MeshStandardMaterial({color:0xff8c42}));
+ nariz.rotation.x=Math.PI/2;nariz.position.set(0,1.45,.5);g.add(nariz);
+ for(const ex of[-.15,.15]){const olho=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),
+  new THREE.MeshBasicMaterial({color:0x222222}));olho.position.set(ex,1.58,.38);g.add(olho);}
+ const cachecol=new THREE.Mesh(new THREE.TorusGeometry(.34,.1,8,20),new THREE.MeshStandardMaterial({color:0xe63946}));
+ cachecol.rotation.x=Math.PI/2;cachecol.position.y=1.12;g.add(cachecol);
+ return g;}
+function novoItem(){const floco=Math.random()<.55;
+ const m=floco?new THREE.Mesh(new THREE.OctahedronGeometry(.52),
+   new THREE.MeshBasicMaterial({color:0xbfeaff}))
+  :boneco();
+ m.position.set([-2.1,0,2.1][Math.floor(Math.random()*3)],floco?1.1:0,-42);
+ m.userData.floco=floco;cena.add(m);itens.push(m);}
+const neveGeo=new THREE.BufferGeometry();const pos=[];
+for(let i=0;i<500;i++)pos.push((Math.random()-.5)*30,Math.random()*14,4-Math.random()*55);
+neveGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+const neve=new THREE.Points(neveGeo,new THREE.PointsMaterial({color:0xffffff,size:.13}));
+cena.add(neve);
+const MISSIONS=[
+ {t:'Fase 1: colete 40 flocos ❄️',need:40,type:'flake'},
+ {t:'Fase 2: desça 1500m sem bater ⛄',need:1500,type:'dist'},
+ {t:'Fase 3: colete 70 flocos ❄️',need:70,type:'flake'},
+ {t:'Fase 4: desça 2500m ⛄',need:2500,type:'dist'},
+ {t:'Fase 5: colete 100 flocos ❄️',need:100,type:'flake'}];
+let ultimoItem=0,fase=+(localStorage.getItem('sd_fase')||0),jogando=false,pistaAtual=1,alvoX=0,flocos=0,dist=0,vel=0,tempo=0;
+const placar=document.getElementById('placar'),btn=document.getElementById('comecar');
+function mostrar(){const m=MISSIONS[Math.min(fase,MISSIONS.length-1)];
+ placar.textContent=m.t+' · ❄️ '+flocos+' · '+Math.floor(dist)+'m';}
+function fim(venceu){jogando=false;
+ if(venceu){fase=Math.min(fase+1,MISSIONS.length-1);localStorage.setItem('sd_fase',fase);
+  placar.textContent='🎉 Missão cumprida! '+MISSIONS[fase].t;btn.textContent='▶️ Próxima fase';}
+ else{placar.textContent='💥 Bateu num boneco de neve! ❄️ '+flocos+' · '+Math.floor(dist)+'m';btn.textContent='▶️ Tentar de novo';}
+ btn.style.display='block';}
+btn.onclick=()=>{flocos=0;dist=0;vel=Math.max(vel||0,10+fase*3.2);pistaAtual=1;alvoX=0;
+ itens.forEach(m=>cena.remove(m));itens.length=0;ultimoItem=0;
+ jogando=true;btn.style.display='none';mostrar();};
+let toqueX=null;
+addEventListener('touchstart',e=>toqueX=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(toqueX===null)return;
+ const dx=e.changedTouches[0].clientX-toqueX;
+ if(dx>35&&pistaAtual<2)pistaAtual++;if(dx<-35&&pistaAtual>0)pistaAtual--;
+ alvoX=[-2.1,0,2.1][pistaAtual];toqueX=null;},{passive:true});
+addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'&&pistaAtual<2)pistaAtual++;
+ if(e.key==='ArrowLeft'&&pistaAtual>0)pistaAtual--;
+ alvoX=[-2.1,0,2.1][pistaAtual];});
+function loop(){requestAnimationFrame(loop);tempo+=.016;
+ neve.position.y=-(tempo*1.4%14);
+ if(personagem){personagem.position.x+=(alvoX-personagem.position.x)*.14;
+  personagem.position.y=1.55+Math.sin(tempo*7)*.06;
+  personagem.rotation.z=(alvoX-personagem.position.x)*-.09;}
+ if(jogando){if(performance.now()-ultimoItem>780){novoItem();ultimoItem=performance.now();}vel+=.004;dist+=vel*.016*2.2;
+  for(const f of faixas){f.position.z+=vel*.016;if(f.position.z>7)f.position.z-=96;}
+  for(const p of pinheiros){p.position.z+=vel*.016;if(p.position.z>9)p.position.z-=110;}
+  for(let i=itens.length-1;i>=0;i--){const m=itens[i];m.position.z+=vel*.016;
+   if(m.userData.floco)m.rotation.y+=.06;
+   if(m.position.z>6){cena.remove(m);m.userData.morto=true;}
+   if(Math.abs(m.position.z-2.5)<.8&&Math.abs(m.position.x-personagem.position.x)<1.05){
+    if(m.userData.floco){flocos++;cena.remove(m);m.userData.morto=true;mostrar();}
+    else return fim(false);}}
+  for(let i=itens.length-1;i>=0;i--)if(itens[i].userData.morto)itens.splice(i,1);
+  const mi=MISSIONS[Math.min(fase,MISSIONS.length-1)];
+  if((mi.type==='flake'?flocos:dist)>=mi.need)return fim(true);
+  if(Math.floor(dist)%10===0)mostrar();}
+ rend.render(cena,camera);}
+mostrar();loop();
+</script></body></html>
