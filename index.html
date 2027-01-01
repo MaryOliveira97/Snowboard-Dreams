@@ -1,6 +1,9 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Snowboard Dreams</title>
+<meta name="theme-color" content="#102a5c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <style>
 *{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:#0b2a4a;font-family:system-ui,sans-serif;color:#fff;text-align:center}
 h1{margin:6px 0;position:relative;z-index:2;text-shadow:0 2px 8px #000}
@@ -184,4 +187,4 @@ function loop(){requestAnimationFrame(loop);tempo+=.016;
   if(Math.floor(dist)%10===0)mostrar();}
  rend.render(cena,camera);}
 mostrar();loop();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body></html>
