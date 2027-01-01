@@ -1,0 +1,11 @@
+{
+  "name": "Snowboard Dreams",
+  "short_name": "Snowboard",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#102a5c",
+  "theme_color": "#102a5c",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
