@@ -47,7 +47,7 @@ const lua=new THREE.Mesh(new THREE.CircleGeometry(2.4,40),new THREE.MeshBasicMat
 lua.position.set(6,9,-45);cena.add(lua);
 for(let i=0;i<3;i++){const a=new THREE.Mesh(new THREE.PlaneGeometry(60,3.2),
  new THREE.MeshBasicMaterial({color:i?0x2ee6a8:0x7b5cff,transparent:true,opacity:.28,side:THREE.DoubleSide}));
- a.position.set(0,12+i_2.2,-48);a.rotation.z=.18-i_.1;cena.add(a);}
+ a.position.set(0,12+i*2.2,-48);a.rotation.z=.18-i*.1;cena.add(a);}
 const pista=new THREE.Mesh(new THREE.PlaneGeometry(8,95),new THREE.MeshStandardMaterial({color:0xf4faff}));
 pista.rotation.x=-Math.PI/2;pista.position.z=-36;cena.add(pista);
 for(const sx of[-9,9]){const lado=new THREE.Mesh(new THREE.PlaneGeometry(10,95),
@@ -57,9 +57,9 @@ const faixas=[];
 for(let i=0;i<16;i++)for(const fx of[-1.35,1.35]){
  const f=new THREE.Mesh(new THREE.PlaneGeometry(.16,2.2),new THREE.MeshBasicMaterial({color:0x9fd4f2}));
  f.rotation.x=-Math.PI/2;f.position.set(fx,.01,-i*6);cena.add(f);faixas.push(f);}
-for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(7+Math.random()_5,10+Math.random()_6,5),
+for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(7+Math.random()*5,10+Math.random()*6,5),
  new THREE.MeshStandardMaterial({color:0x5b7fae,flatShading:true}));
- m.position.set((i%2?1:-1)_(13+Math.random()_8),3.4,-18-i*9);cena.add(m);
+ m.position.set((i%2?1:-1)*(13+Math.random()*8),3.4,-18-i*9);cena.add(m);
  const topo=new THREE.Mesh(new THREE.ConeGeometry(2.6,3.4,5),new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true}));
  topo.position.set(m.position.x,m.position.y+4.6,m.position.z);cena.add(topo);}
 const pinheiros=[];
@@ -73,8 +73,8 @@ function pinheiro(x,z,s){const g=new THREE.Group();
    new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,transparent:true,opacity:.85}));
   neve.position.y=1.55+i*.85;g.add(neve);}
  g.position.set(x,0,z);g.scale.setScalar(s);cena.add(g);return g;}
-for(let i=0;i<22;i++){pinheiros.push(pinheiro(-5.6-Math.random()_2,-i_5,1+Math.random()*.7));
- pinheiros.push(pinheiro(5.6+Math.random()_2,-i_5-2.5,1+Math.random()*.7));}
+for(let i=0;i<22;i++){pinheiros.push(pinheiro(-5.6-Math.random()*2,-i*5,1+Math.random()*.7));
+ pinheiros.push(pinheiro(5.6+Math.random()*2,-i*5-2.5,1+Math.random()*.7));}
 let personagem=null;
 function texturaSemFundo(src,aoCarregar){
  const img=new Image();
@@ -138,7 +138,7 @@ function novoItem(){const floco=Math.random()<.55;
  m.position.set([-2.1,0,2.1][Math.floor(Math.random()*3)],floco?1.1:0,-42);
  m.userData.floco=floco;cena.add(m);itens.push(m);}
 const neveGeo=new THREE.BufferGeometry();const pos=[];
-for(let i=0;i<500;i++)pos.push((Math.random()-.5)_30,Math.random()_14,4-Math.random()*55);
+for(let i=0;i<500;i++)pos.push((Math.random()-.5)*30,Math.random()*14,4-Math.random()*55);
 neveGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
 const neve=new THREE.Points(neveGeo,new THREE.PointsMaterial({color:0xffffff,size:.13}));
 cena.add(neve);
@@ -150,6 +150,7 @@ const MISSIONS=[
  {t:'Fase 5: colete 100 flocos ❄️',need:100,type:'flake'}];
 let ultimoItem=0,ultimaVitoria=false,fase=+(localStorage.getItem('sd_fase')||0),jogando=false,pistaAtual=1,alvoX=0,flocos=0,dist=0,vel=0,tempo=0;
 const placar=document.getElementById('placar'),btn=document.getElementById('comecar');
+
 const musicaAudio=document.getElementById('musica-audio');musicaAudio.volume=.35;
 let musicaLigada=localStorage.getItem('snowboard-dreams-musica')!=='off';
 const botaoMusica=document.getElementById('musica');
@@ -166,7 +167,7 @@ function fim(venceu){jogando=false;ultimaVitoria=venceu;
   placar.textContent='🎉 Missão cumprida! '+MISSIONS[fase].t;btn.textContent='▶️ Próxima fase';}
  else{placar.textContent='💥 Bateu num boneco de neve! ❄️ '+flocos+' · '+Math.floor(dist)+'m';btn.textContent='▶️ Tentar de novo';}
  btn.style.display='block';}
-btn.onclick=()=>{flocos=0;dist=0;vel=ultimaVitoria?Math.max(vel||0,10+fase_3.2):10+fase_3.2;pistaAtual=1;alvoX=0;
+btn.onclick=()=>{flocos=0;dist=0;vel=ultimaVitoria?Math.max(vel||0,10+fase*3.2):10+fase*3.2;pistaAtual=1;alvoX=0;
  itens.forEach(m=>cena.remove(m));itens.length=0;ultimoItem=0;
  jogando=true;btn.style.display='none';mostrar();tocarMusica();};
 let toqueX=null;
@@ -182,9 +183,9 @@ addEventListener('keydown',e=>{
 function loop(){requestAnimationFrame(loop);tempo+=.016;
  neve.position.y=-(tempo*1.4%14);
  if(personagem){personagem.position.x+=(alvoX-personagem.position.x)*.14;
-  personagem.position.y=1.55+Math.sin(tempo_7)_.06;
+  personagem.position.y=1.55+Math.sin(tempo*7)*.06;
   personagem.rotation.z=(alvoX-personagem.position.x)*-.09;}
- if(jogando){if(performance.now()-ultimoItem>780){novoItem();ultimoItem=performance.now();}vel+=.004;dist+=vel_.016_2.2;
+ if(jogando){if(performance.now()-ultimoItem>780){novoItem();ultimoItem=performance.now();}vel+=.004;dist+=vel*.016*2.2;
   for(const f of faixas){f.position.z+=vel*.016;if(f.position.z>7)f.position.z-=96;}
   for(const p of pinheiros){p.position.z+=vel*.016;if(p.position.z>9)p.position.z-=110;}
   for(let i=itens.length-1;i>=0;i--){const m=itens[i];m.position.z+=vel*.016;
@@ -199,6 +200,4 @@ function loop(){requestAnimationFrame(loop);tempo+=.016;
   if(Math.floor(dist)%10===0)mostrar();}
  rend.render(cena,camera);}
 mostrar();loop();
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body></html></atem:parameter>
-</atem:invoke>
-</atem:function_calls>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script></body></html>
