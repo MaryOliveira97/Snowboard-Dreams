@@ -145,16 +145,16 @@ const MISSIONS=[
  {t:'Fase 3: colete 70 flocos ❄️',need:70,type:'flake'},
  {t:'Fase 4: desça 2500m ⛄',need:2500,type:'dist'},
  {t:'Fase 5: colete 100 flocos ❄️',need:100,type:'flake'}];
-let ultimoItem=0,fase=+(localStorage.getItem('sd_fase')||0),jogando=false,pistaAtual=1,alvoX=0,flocos=0,dist=0,vel=0,tempo=0;
+let ultimoItem=0,ultimaVitoria=false,fase=+(localStorage.getItem('sd_fase')||0),jogando=false,pistaAtual=1,alvoX=0,flocos=0,dist=0,vel=0,tempo=0;
 const placar=document.getElementById('placar'),btn=document.getElementById('comecar');
 function mostrar(){const m=MISSIONS[Math.min(fase,MISSIONS.length-1)];
  placar.textContent=m.t+' · ❄️ '+flocos+' · '+Math.floor(dist)+'m';}
-function fim(venceu){jogando=false;
+function fim(venceu){jogando=false;ultimaVitoria=venceu;
  if(venceu){fase=Math.min(fase+1,MISSIONS.length-1);localStorage.setItem('sd_fase',fase);
   placar.textContent='🎉 Missão cumprida! '+MISSIONS[fase].t;btn.textContent='▶️ Próxima fase';}
  else{placar.textContent='💥 Bateu num boneco de neve! ❄️ '+flocos+' · '+Math.floor(dist)+'m';btn.textContent='▶️ Tentar de novo';}
  btn.style.display='block';}
-btn.onclick=()=>{flocos=0;dist=0;vel=Math.max(vel||0,10+fase*3.2);pistaAtual=1;alvoX=0;
+btn.onclick=()=>{flocos=0;dist=0;vel=ultimaVitoria?Math.max(vel||0,10+fase*3.2):10+fase*3.2;pistaAtual=1;alvoX=0;
  itens.forEach(m=>cena.remove(m));itens.length=0;ultimoItem=0;
  jogando=true;btn.style.display='none';mostrar();};
 let toqueX=null;
